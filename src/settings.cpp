@@ -909,8 +909,7 @@ void SettingsWindow::RequestClose() {
     CaptureControlsToDraft();
     if (!ConfigEquals(draft_, *cfg_)) {
         int r = MessageBoxW(hwnd_,
-                            L"设置已修改，是否保存？\n\n"
-                            L"是：保存并应用\n否：放弃本次修改\n取消：返回继续编辑",
+                            L"设置已修改，是否保存？\n",
                             L"WinMenu 设置", MB_YESNOCANCEL | MB_ICONQUESTION);
         if (r == IDCANCEL) return;
         if (r == IDYES && !Save()) return;
