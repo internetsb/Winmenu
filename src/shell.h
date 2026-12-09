@@ -10,8 +10,8 @@
 // 执行菜单项。失败返回 false 并填写 err（可用于提示）。
 bool LaunchItem(const MenuItem& item, std::wstring* err = nullptr);
 
-// 用资源管理器打开某个路径（文件选中/目录进入）
-bool RevealPath(const std::wstring& path);
+// 在文件资源管理器中选中目标路径，不打开目标本身。
+bool RevealPath(const std::wstring& path, std::wstring* err = nullptr);
 
 // 开机自启注册项（HKCU\...\Run）
 bool SetAutoStart(bool enable, const std::wstring& exePath);

@@ -1297,25 +1297,28 @@ void Launcher::ShowContextMenu(int rowIndex, int sectionIndex) {
     if (!cfg_) return;
     const bool hasRow = rowIndex >= 0 && rowIndex < (int)rows_.size();
 
+    // 菜单文本中的 & 定义助记符：菜单弹出后直接按对应字母即可执行该项。
+    // 同一菜单内字母互不重复；显示时 & 不出现，字母带下划线。
     HMENU menu = CreatePopupMenu();
     if (hasRow) {
-        AppendMenuW(menu, MF_STRING, 1, L"运行");
-        AppendMenuW(menu, MF_STRING, 2, L"编辑运行参数…");
+        AppendMenuW(menu, MF_STRING, 1, L"运行(&R)");
+        AppendMenuW(menu, MF_STRING, 2, L"编辑运行参数(&E)…");
+        AppendMenuW(menu, MF_STRING, 11, L"打开文件位置(&L)");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(menu, MF_STRING, 3, L"上移");
-        AppendMenuW(menu, MF_STRING, 4, L"下移");
-        AppendMenuW(menu, MF_STRING, 5, L"删除该项");
+        AppendMenuW(menu, MF_STRING, 3, L"上移(&U)");
+        AppendMenuW(menu, MF_STRING, 4, L"下移(&D)");
+        AppendMenuW(menu, MF_STRING, 5, L"删除该项(&X)");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(menu, MF_STRING, 6, L"新增菜单项…");
-        AppendMenuW(menu, MF_STRING, 7, L"新增分栏…");
+        AppendMenuW(menu, MF_STRING, 6, L"新增菜单项(&N)…");
+        AppendMenuW(menu, MF_STRING, 7, L"新增分栏(&C)…");
     } else {
-        AppendMenuW(menu, MF_STRING, 6, L"新增菜单项…");
-        AppendMenuW(menu, MF_STRING, 7, L"新增分栏…");
+        AppendMenuW(menu, MF_STRING, 6, L"新增菜单项(&N)…");
+        AppendMenuW(menu, MF_STRING, 7, L"新增分栏(&C)…");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(menu, MF_STRING, 8, L"重命名当前分栏…");
-        AppendMenuW(menu, MF_STRING, 9, L"删除当前分栏");
+        AppendMenuW(menu, MF_STRING, 8, L"重命名当前分栏(&M)…");
+        AppendMenuW(menu, MF_STRING, 9, L"删除当前分栏(&X)");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        AppendMenuW(menu, MF_STRING, 10, L"设置…");
+        AppendMenuW(menu, MF_STRING, 10, L"设置(&S)…");
     }
 
     POINT pt{};
@@ -1338,6 +1341,21 @@ void Launcher::ShowContextMenu(int rowIndex, int sectionIndex) {
         case 2:
             OpenSettings(sec, itm, false);
             return;
+        case 11: {
+            if (itm < 0) return;
+            const MenuItem& item = s.items[itm];
+            if (item.type != kItemApp) {
+                ShowToast(L"网址和命令没有对应的文件位置");
+                return;
+            }
+            std::wstring err;
+            if (!RevealPath(item.path, &err)) {
+                ShowToast(L"无法打开文件位置：" + err);
+            } else {
+                ShowToast(L"已在文件资源管理器中定位");
+            }
+            return;
+        }
         case 3:
         case 4: {
             if (itm < 0) return;

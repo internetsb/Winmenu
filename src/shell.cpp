@@ -79,14 +79,21 @@ bool LaunchItem(const MenuItem& item, std::wstring* err) {
     return RunShellExecute(path, args, cwd, verb, err);
 }
 
-bool RevealPath(const std::wstring& path) {
-    std::wstring p = ExpandEnv(path);
-    std::wstring err;
-    if (FileExists(p)) return RunShellExecute(p, L"", L"", L"open", &err);
-    wchar_t quoted[MAX_PATH * 2]{};
-    wcscpy_s(quoted, p.c_str());
-    PathQuoteSpacesW(quoted);
-    return RunShellExecute(L"explorer.exe", L"/select," + std::wstring(quoted), L"", L"open", &err);
+// 在文件资源管理器中选中目标，而不是打开目标本身。
+// explorer /select 同时接受存在与不存在的路径，便于定位快捷方式失效的场景。
+bool RevealPath(const std::wstring& path, std::wstring* err) {
+    std::wstring p = Trim(ExpandEnv(path));
+    if (p.empty()) {
+        if (err) *err = L"该条目没有可定位的路径";
+        return false;
+    }
+
+    // PathQuoteSpacesW 需要可写缓冲区；按路径长度动态分配，避免长路径截断。
+    std::vector<wchar_t> quoted(p.size() + 4, L'\0');
+    std::copy(p.begin(), p.end(), quoted.begin());
+    PathQuoteSpacesW(quoted.data());
+    return RunShellExecute(L"explorer.exe", L"/select," + std::wstring(quoted.data()), L"",
+                           L"open", err);
 }
 
 bool SetAutoStart(bool enable, const std::wstring& exePath) {
